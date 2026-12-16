@@ -34,8 +34,10 @@ function showTest(kind, message) { testBox.hidden = false; testBox.className = `
 function openSettings() {
     apiInput.value = settings.saved.apiBase || '';
     apiInput.placeholder = settings.defaults.apiBase || 'https://…/api';
-    $('#cfgApiHint').textContent = settings.defaults.apiBase
-        ? `Vide = valeur par défaut de ce déploiement : ${settings.defaults.apiBase}` : 'Aucune valeur par défaut : à renseigner.';
+    const def = settings.defaults.apiBase;
+    $('#cfgApiHint').textContent = !def ? 'Aucune valeur par défaut : à renseigner.'
+        : `Vide = valeur par défaut de ce déploiement : ${def}${def.startsWith('/') ? ` (soit ${location.origin}${def})` : ''}. `
+          + 'Un chemin commençant par « / » est complété avec l’adresse de ce serveur.';
     $('#cfgDemoNote').hidden = !DEMO;
     testBox.hidden = true;
     overlay.hidden = false;
@@ -57,8 +59,8 @@ $('#btnTestApi').addEventListener('click', async () => {
 $('#settingsForm').addEventListener('submit', e => {
     e.preventDefault();
     const url = normalizeApi(apiInput.value);
-    if (url && !/^https?:\/\/[^/]+/.test(url))
-        return showTest('err', 'Adresse invalide : elle doit commencer par https:// (ou http://).');
+    if (url && !/^(https?:\/\/[^/]+|\/)/.test(url))
+        return showTest('err', 'Adresse invalide : elle doit commencer par https://, http:// ou / (chemin sur ce serveur).');
     if (!settings.save({ apiBase: url }))
         return showTest('err', 'Impossible d’enregistrer : le navigateur bloque le stockage local pour cette page.');
     applySettings();

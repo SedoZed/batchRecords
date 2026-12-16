@@ -113,7 +113,12 @@ async function run({ script, source, env = {} }) {
         await py.runPythonAsync(`
 import runpy, sys, os, traceback
 os.chdir('${WORKDIR}')
+# Variables de CETTE exécution uniquement : celles d'une exécution précédente
+# sont retirées, pour qu'une adresse ne survive pas à un changement de réglage.
+for _k in globals().get('__env_prev', ()):
+    os.environ.pop(_k, None)
 os.environ.update(__env)
+__env_prev = list(__env)
 sys.argv = [__script]
 try:
     runpy.run_path(__script, run_name='__main__')

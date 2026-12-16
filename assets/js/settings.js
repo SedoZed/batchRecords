@@ -11,6 +11,13 @@ const DEMO = new URLSearchParams(location.search).has('demo');
 
 export const normalizeApi = url => url.trim().replace(/\/+$/, '');
 
+/** Adresse complète : un chemin « /… » est complété avec l'adresse du serveur
+    qui sert la page. Les scripts reçoivent toujours une adresse complète. */
+export const resolveApi = url => {
+    url = normalizeApi(url || '');
+    return url.startsWith('/') ? location.origin + url : url;
+};
+
 function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
@@ -21,7 +28,7 @@ export const settings = {
     get apiBase() {
         // Mode démo : la fausse API servie par serve.py, quel que soit le réglage
         if (DEMO) return `${location.origin}/demo-api`;
-        return normalizeApi(load().apiBase || DEFAULTS.apiBase || '');
+        return resolveApi(load().apiBase || DEFAULTS.apiBase || '');
     },
     get isDefault() { return !load().apiBase; },
     defaults: DEFAULTS,
@@ -37,9 +44,9 @@ export const settings = {
 /** Vérifie qu'une adresse répond comme une API Omeka S, depuis CETTE page.
     Retourne { ok, message }. */
 export async function testApi(url) {
-    url = normalizeApi(url);
+    url = resolveApi(url);
     let u;
-    try { u = new URL(url); } catch { return { ok: false, message: 'Adresse invalide : elle doit commencer par https:// (ou http://).' }; }
+    try { u = new URL(url); } catch { return { ok: false, message: 'Adresse invalide : elle doit commencer par https://, http:// ou / (chemin sur ce serveur).' }; }
     if (!/^https?:$/.test(u.protocol)) return { ok: false, message: 'Adresse invalide : elle doit commencer par https:// (ou http://).' };
     if (location.protocol === 'https:' && u.protocol === 'http:')
         return { ok: false, message: 'Une page en https ne peut pas appeler une API en http.' };

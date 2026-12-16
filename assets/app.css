@@ -228,9 +228,9 @@ body.loading #status::before { content: ''; display: inline-block; width: .7em; 
 .modal h2 { font-size: 1rem; color: var(--primary); }
 .cfg-section-title { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--neutral);
                      font-weight: 600; border-bottom: 1px solid var(--filet-doux); padding-bottom: .3rem; }
-.modal input[type=url] { width: 100%; padding: .55rem .75rem; border: 1px solid var(--border); border-radius: 6px;
+.modal #cfgApiBase { width: 100%; padding: .55rem .75rem; border: 1px solid var(--border); border-radius: 6px;
                          font-size: .86rem; font-family: var(--mono); }
-.modal input[type=url]:focus { outline: none; border-color: var(--accent); }
+.modal #cfgApiBase:focus { outline: none; border-color: var(--accent); }
 .with-button { display: flex; gap: .5rem; }
 .test-result { font-size: .8rem; margin-top: .45rem; padding: .5rem .7rem; border-radius: 6px; line-height: 1.45; }
 .test-result.ok  { background: color-mix(in srgb, var(--success) 10%, #fff); color: var(--success); }

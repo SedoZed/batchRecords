@@ -21,8 +21,12 @@ Les fichiers ne quittent pas le navigateur. Seuls les appels à l'API Omeka
 | `match_titles.py` | Retrouve l'o:id des titres d'un CSV dans un item set (3 niveaux de comparaison). |
 | `oid_vers_prop.py` | Récupère, pour chaque o:id d'un CSV, la valeur d'une propriété. |
 
-Les deux fonctionnent aussi en console : `python3 scripts/match_titles.py`
-(prérequis : `pip install requests rapidfuzz`).
+Les deux fonctionnent aussi en console (prérequis : `pip install requests rapidfuzz`) :
+
+    OMEKA_API_BASE=https://<serveur>/omeka-s/api python3 scripts/match_titles.py
+
+Aucune adresse n'est écrite dans les scripts : sans `OMEKA_API_BASE`, ils
+s'arrêtent avec un message d'erreur au lieu d'interroger une API par défaut.
 
 ## Paramètres
 
@@ -32,11 +36,14 @@ Bouton **⚙ Paramètres** du bandeau :
   dans la page est mémorisé dans le navigateur et passe avant le défaut. Le
   bouton « Tester » vérifie que l'adresse répond comme une API Omeka S.
 
-L'adresse est transmise aux scripts par la variable d'environnement
-`OMEKA_API_BASE`, qu'ils lisent à la place de leur valeur écrite en dur. Même
-chose en console :
+Une adresse commençant par `/` (ex. `/omeka-s/api`, la valeur par défaut) est
+complétée avec l'adresse du serveur qui sert la page : `https://<serveur>/omeka-s/api`.
+C'est la forme à privilégier quand Omeka et l'outil sont sur le même serveur :
+aucune adresse de serveur n'apparaît dans le dépôt, et rien n'est à modifier si
+elle change.
 
-    OMEKA_API_BASE=https://exemple.org/api python3 scripts/match_titles.py
+L'adresse est transmise aux scripts par la variable d'environnement
+`OMEKA_API_BASE`, leur seule source d'adresse (voir ci-dessus pour la console).
 
 **Limite** : l'API doit être sur le **même domaine** que la page. Pour une
 instance Omeka sur un autre domaine, son serveur doit autoriser les appels
@@ -80,8 +87,9 @@ dans `vendor/` et `lib/` (voir `THIRD_PARTY_NOTICES.md`).
      un extrait du texte de la question posée par le script (`expect`). Si le
      script change et que le formulaire n'a pas suivi, la vue simplifiée
      s'arrête au lieu de répondre à côté.
-3. Lire l'adresse de l'API par `os.environ.get("OMEKA_API_BASE", …)`, comme
-   les deux scripts actuels, pour qu'elle suive les Paramètres.
+3. Lire l'adresse de l'API par `os.environ.get("OMEKA_API_BASE", "")`, sans
+   valeur par défaut, et s'arrêter avec un message clair si elle est vide,
+   comme les deux scripts actuels : elle suit ainsi les Paramètres.
 4. Bibliothèques : uniquement du pur Python. Une bibliothèque compilée (C) doit
    être fournie par Pyodide ou avoir un équivalent pur Python, comme RapidFuzz.
 
@@ -93,9 +101,9 @@ le dossier courant (ou à côté du fichier source).
     python3 serve.py        puis   http://127.0.0.1:8765/?demo=1
 
 `serve.py` envoie les en-têtes requis et simule une API Omeka (240 items
-fictifs, `demo/fixture.json`) sous `/demo-api/`. `?demo=1` force son
-utilisation quel que soit le réglage. Sans ce paramètre, on peut aussi régler
-`http://127.0.0.1:8765/demo-api` dans Paramètres.
+fictifs, `demo/fixture.json`) sous `/demo-api/` et sous `/omeka-s/api/`, le
+chemin par défaut : la page fonctionne donc aussi sans `?demo=1`, qui force
+la fausse API quel que soit le réglage.
 
 ## Ce qui a été vérifié
 
@@ -120,7 +128,7 @@ utilisation quel que soit le réglage. Sans ce paramètre, on peut aussi régler
 ## Arborescence
 
     index.html            page
-    config.js             valeurs par défaut du déploiement (URL de l'API)
+    config.js             valeurs par défaut du déploiement (chemin de l'API)
     worker.js             moteur Python (Pyodide) en arrière-plan
     assets/js/            runner, vues, paramètres, catalogue des scripts
     scripts/              les scripts Python

@@ -3,8 +3,9 @@
 - Sert le dossier avec les en-têtes d'isolation cross-origin (COOP/COEP)
   qu'exige la mémoire partagée du terminal. Sur le serveur Omeka, ce sont
   ces deux mêmes en-têtes à ajouter (.htaccess du dossier de l'outil).
-- Simule une petite API Omeka S sous /demo-api/ (240 items fictifs de
-  demo/fixture.json), utilisée quand la page est ouverte avec ?demo=1.
+- Simule une petite API Omeka S (240 items fictifs de demo/fixture.json)
+  sous /demo-api/ (utilisée avec ?demo=1) et sous /omeka-s/api/, le chemin
+  par défaut de config.js : la page fonctionne donc aussi sans ?demo=1.
 
 Usage : python3 serve.py [port]   puis http://127.0.0.1:8765/?demo=1
 """
@@ -41,7 +42,11 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
-        if not u.path.startswith("/demo-api/"):
+        for prefixe in ("/omeka-s/api/", "/demo-api/"):
+            if u.path.startswith(prefixe):
+                u = u._replace(path="/demo-api/" + u.path[len(prefixe):])
+                break
+        else:
             return super().do_GET()
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         page, per = int(q.get("page", 1)), int(q.get("per_page", 25))

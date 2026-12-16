@@ -14,7 +14,7 @@ Prérequis :
     pip install requests --break-system-packages
 
 Usage :
-    python3 fetch_property.py
+    OMEKA_API_BASE=https://…/api python3 oid_vers_prop.py
 """
 
 import csv
@@ -27,10 +27,12 @@ import requests
 
 # ─── CONFIGURATION ────────────────────────────────────────────────────────────
 
-# Adresse de l'API : variable d'environnement OMEKA_API_BASE si elle est
-# définie (c'est ainsi que la page web transmet le réglage « Paramètres »),
-# sinon la valeur ci-dessous. En console : export OMEKA_API_BASE=https://…/api
-API_BASE = os.environ.get("OMEKA_API_BASE", "https://valorisation.humanum-p8.fr/api").rstrip("/")
+# Adresse de l'API : OBLIGATOIREMENT fournie par la variable d'environnement
+# OMEKA_API_BASE. La page web la transmet depuis ses « Paramètres » ; en
+# console : OMEKA_API_BASE=https://…/api python3 oid_vers_prop.py
+# Aucune adresse par défaut : le script ne doit jamais interroger une API sans
+# qu'on la lui ait désignée.
+API_BASE = os.environ.get("OMEKA_API_BASE", "").strip().rstrip("/")
 DELAI    = 0.15   # secondes entre requêtes API
 
 # ─── CONSTANTES ───────────────────────────────────────────────────────────────
@@ -197,6 +199,12 @@ def extract_property_value(item, property_term):
 # ─── PROGRAMME PRINCIPAL ──────────────────────────────────────────────────────
 
 def main():
+    if not API_BASE:
+        print("[ERREUR] Adresse de l'API Omeka S non définie.")
+        print("  Définir la variable d'environnement OMEKA_API_BASE, par exemple :")
+        print(f"    OMEKA_API_BASE=https://exemple.org/api python3 {Path(sys.argv[0]).name}")
+        sys.exit(1)
+
     print("=" * 50)
     print("  Récupération de propriété Omeka S")
     print("=" * 50)
