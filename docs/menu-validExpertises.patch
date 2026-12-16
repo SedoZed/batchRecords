@@ -1,0 +1,14 @@
+diff --git a/index.html b/index.html
+index 6f07aa2..52b3e42 100644
+--- a/index.html
++++ b/index.html
+@@ -38,6 +38,9 @@
+             <a class="app-dropdown-item app-dropdown-operator" href="../valoVizu/index.html">
+                 <span class="app-dropdown-dot"></span>📊 ValoVizu
+             </a>
++            <a class="app-dropdown-item app-dropdown-operator" href="../batchRecords/index.html">
++                <span class="app-dropdown-dot"></span>🧰 batchRecords
++            </a>
+             <div class="app-dropdown-version">v0.3.6</div>
+         </div>
+     </div>

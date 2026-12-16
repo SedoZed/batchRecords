@@ -1,0 +1,26 @@
+# batchRecords — configuration Apache, limitée à ce dossier.
+#
+# 1. Isolation cross-origin : INDISPENSABLE. Sans ces deux en-têtes, le
+#    navigateur refuse la mémoire partagée dont input() a besoin pour attendre
+#    une saisie, et la page affiche un avertissement au lieu de fonctionner.
+#    Elles ne concernent que les pages de ce dossier : les autres applis et
+#    l'API Omeka ne sont pas touchées. L'API étant sur le même domaine, les
+#    appels des scripts ne sont pas affectés par COEP.
+<IfModule mod_headers.c>
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Cross-Origin-Embedder-Policy "require-corp"
+</IfModule>
+
+# 2. Types MIME : le moteur Python (WebAssembly) se compile plus vite quand il
+#    est servi avec le bon type.
+AddType application/wasm .wasm
+AddType text/javascript .mjs
+
+# 3. Cache : tout est revalidé à chaque visite (« no-cache » = le navigateur
+#    garde sa copie mais demande au serveur si elle a changé ; réponse 304,
+#    quasi gratuite, si rien n'a bougé). Indispensable avec des mises à jour
+#    par git pull : sans ça, un navigateur peut garder un ancien .js pendant
+#    des jours alors que le serveur a la nouvelle version.
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+</IfModule>

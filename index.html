@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traitements par lot</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🧰%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="vendor/xterm/css/xterm.css">
+    <!-- ?v= : à incrémenter quand app.css change (même règle que validExpertises). -->
+    <link rel="stylesheet" href="assets/app.css?v=0.1.0">
+</head>
+<body class="loading">
+
+<header>
+    <!-- Même structure que les autres outils de la suite : le bouton des
+         outils, ancré au bord gauche, tombe au même pixel partout. -->
+    <div class="toolbox">
+        <button class="toolbox-btn" id="appSwitcher" type="button"
+                aria-haspopup="menu" aria-expanded="false"
+                aria-label="Autres outils" title="Autres outils">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+        <div class="app-dropdown" id="appDropdown">
+            <div class="app-dropdown-header">Outils</div>
+            <a class="app-dropdown-item" href="../validKeyword/index.html">
+                <span class="app-dropdown-dot"></span>🧹 cleanKeywords
+            </a>
+            <a class="app-dropdown-item" href="../validExpertises/index.html">
+                <span class="app-dropdown-dot"></span>✅ validExpertises
+            </a>
+            <a class="app-dropdown-item" href="../valoVizu/index.html">
+                <span class="app-dropdown-dot"></span>📊 ValoVizu
+            </a>
+            <div class="app-dropdown-item app-dropdown-item--active">
+                <span class="app-dropdown-dot"></span>🧰 batchRecords
+            </div>
+            <div class="app-dropdown-sep"></div>
+            <a class="app-dropdown-item" id="linkOmeka" target="_blank" rel="noopener">
+                <span class="app-dropdown-dot"></span>🗄️ Omeka S<span class="app-dropdown-note">instance</span>
+            </a>
+            <div class="app-dropdown-version">v0.1.0</div>
+        </div>
+    </div>
+    <div class="header-title">
+        <p class="surtitre">Université&nbsp;Paris&nbsp;8 · Université des Créations</p>
+        <h1>Traitements par lot <span class="demo-badge" id="demoBadge" hidden>démo · Omeka simulé</span></h1>
+    </div>
+    <div class="header-right">
+        <button class="btn btn-outline" id="btnSettings" type="button">⚙ Paramètres</button>
+        <div class="view-switch" role="tablist" aria-label="Affichage">
+            <button class="view-tab" role="tab" data-view="simple" aria-selected="true">Vue simplifiée</button>
+            <button class="view-tab" role="tab" data-view="terminal" aria-selected="false">⌨ Terminal</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="card alert" id="isolationAlert" hidden>
+        <strong>Cette page ne peut pas fonctionner sur ce serveur en l’état.</strong>
+        <p>Les scripts ont besoin que le serveur envoie deux en-têtes HTTP pour cette page :
+        <code>Cross-Origin-Opener-Policy: same-origin</code> et
+        <code>Cross-Origin-Embedder-Policy: require-corp</code>.
+        Le fichier <code>.htaccess</code> fourni avec l’outil les ajoute sur Apache.</p>
+    </div>
+
+    <section class="scripts">
+        <h2 class="section-title">Script</h2>
+        <div class="script-cards" id="scriptCards"></div>
+    </section>
+
+    <section id="viewSimple">
+        <div id="simpleMount"></div>
+    </section>
+
+    <section id="viewTerminal" hidden>
+        <div class="toolbar">
+            <button class="btn btn-primary" id="btnRun" disabled>▶ Exécuter <code id="termScript"></code></button>
+            <button class="btn btn-outline" id="btnStop" hidden>■ Interrompre (Ctrl+C)</button>
+            <label class="btn btn-outline">📄 Ajouter un fichier<input type="file" id="fileInput" multiple hidden></label>
+        </div>
+        <div id="terminal"><div id="termMount"></div></div>
+        <p class="form-hint">Le script s’exécute exactement comme dans une console. Les fichiers ajoutés
+            (bouton ou glisser-déposer sur le terminal) vont dans le dossier de travail : tape leur nom quand
+            le script le demande. <kbd>Ctrl</kbd>+<kbd>C</kbd> interrompt, <kbd>Entrée</kbd> seule prend la valeur
+            par défaut entre crochets.</p>
+    </section>
+
+    <section class="panels">
+        <div class="card"><h2>Dossier de travail</h2>
+            <ul id="workFiles"><li class="empty muted">Vide</li></ul>
+            <p class="form-hint">Les fichiers ne sont pas téléversés : ils restent dans cet onglet et disparaissent à sa fermeture.</p>
+        </div>
+        <div class="card"><h2>Fichiers produits</h2>
+            <div id="downloads"><span class="empty muted">Aucun pour l’instant</span></div>
+        </div>
+    </section>
+</main>
+
+<!-- PARAMÈTRES -->
+<div class="overlay" id="settingsOverlay" hidden>
+    <form class="modal" id="settingsForm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" novalidate>
+        <h2 id="settingsTitle">⚙ Paramètres</h2>
+
+        <div class="cfg-section-title">Connexion à Omeka S</div>
+        <div class="form-group">
+            <label class="field-label" for="cfgApiBase">URL de l’API</label>
+            <div class="with-button">
+                <input type="url" id="cfgApiBase" placeholder="https://…/api" autocomplete="off" spellcheck="false">
+                <button class="btn btn-outline" type="button" id="btnTestApi">Tester</button>
+            </div>
+            <div class="form-hint" id="cfgApiHint"></div>
+            <div class="test-result" id="cfgApiTest" hidden></div>
+        </div>
+        <p class="form-hint">Transmise aux scripts par la variable <code>OMEKA_API_BASE</code>.
+            L’API doit être sur le même domaine que cette page, sauf si son serveur autorise
+            les appels d’autres domaines (CORS). Réglage mémorisé dans ce navigateur uniquement.</p>
+        <p class="form-hint demo-note" id="cfgDemoNote" hidden>Mode démo actif : la fausse API locale est utilisée quel que soit ce réglage.</p>
+
+        <div class="modal-actions">
+            <button class="btn btn-outline" type="button" id="btnResetSettings">Valeur par défaut</button>
+            <span class="spacer"></span>
+            <button class="btn btn-outline" type="button" id="btnCancelSettings">Annuler</button>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+        </div>
+    </form>
+</div>
+
+<footer class="statusbar"><span id="status"></span><span id="apiBadge" class="api-badge" title="API Omeka S utilisée"></span></footer>
+
+<script src="vendor/xterm/lib/xterm.js"></script>
+<script src="vendor/fit/lib/addon-fit.js"></script>
+<script type="module" src="assets/js/app.js?v=0.1.0"></script>
+</body>
+</html>

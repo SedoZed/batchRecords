@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+
+# Systèmes
+.DS_Store
+Thumbs.db
+
+# Outils
+node_modules/
+.vscode/
+.idea/
+
+# Réglages locaux et secrets : JAMAIS dans le dépôt.
+# (Les futures options de connexion — clés d'API Omeka — devront être saisies
+#  dans « Paramètres » ou placées dans un fichier correspondant à ces motifs.)
+*.local.js
+*.local.json
+.env
+secrets*
+
+# Données de travail déposées par erreur à la racine
+/*.csv
+/*.xlsx
