@@ -23,7 +23,7 @@ Les fichiers ne quittent pas le navigateur. Seuls les appels à l'API Omeka
 
 Les deux fonctionnent aussi en console (prérequis : `pip install requests rapidfuzz`) :
 
-    OMEKA_API_BASE=https://<serveur>/omeka-s/api python3 scripts/match_titles.py
+    OMEKA_API_BASE=https://<serveur>/api python3 scripts/match_titles.py
 
 Aucune adresse n'est écrite dans les scripts : sans `OMEKA_API_BASE`, ils
 s'arrêtent avec un message d'erreur au lieu d'interroger une API par défaut.
@@ -36,8 +36,8 @@ Bouton **⚙ Paramètres** du bandeau :
   dans la page est mémorisé dans le navigateur et passe avant le défaut. Le
   bouton « Tester » vérifie que l'adresse répond comme une API Omeka S.
 
-Une adresse commençant par `/` (ex. `/omeka-s/api`, la valeur par défaut) est
-complétée avec l'adresse du serveur qui sert la page : `https://<serveur>/omeka-s/api`.
+Une adresse commençant par `/` (ex. `/api`, la valeur par défaut) est
+complétée avec l'adresse du serveur qui sert la page : `https://<serveur>/api`.
 C'est la forme à privilégier quand Omeka et l'outil sont sur le même serveur :
 aucune adresse de serveur n'apparaît dans le dépôt, et rien n'est à modifier si
 elle change.
@@ -101,7 +101,7 @@ le dossier courant (ou à côté du fichier source).
     python3 serve.py        puis   http://127.0.0.1:8765/?demo=1
 
 `serve.py` envoie les en-têtes requis et simule une API Omeka (240 items
-fictifs, `demo/fixture.json`) sous `/demo-api/` et sous `/omeka-s/api/`, le
+fictifs, `demo/fixture.json`) sous `/demo-api/` et sous `/api/`, le
 chemin par défaut : la page fonctionne donc aussi sans `?demo=1`, qui force
 la fausse API quel que soit le réglage.
 

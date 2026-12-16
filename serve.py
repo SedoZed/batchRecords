@@ -4,7 +4,7 @@
   qu'exige la mémoire partagée du terminal. Sur le serveur Omeka, ce sont
   ces deux mêmes en-têtes à ajouter (.htaccess du dossier de l'outil).
 - Simule une petite API Omeka S (240 items fictifs de demo/fixture.json)
-  sous /demo-api/ (utilisée avec ?demo=1) et sous /omeka-s/api/, le chemin
+  sous /demo-api/ (utilisée avec ?demo=1) et sous /api/, le chemin
   par défaut de config.js : la page fonctionne donc aussi sans ?demo=1.
 
 Usage : python3 serve.py [port]   puis http://127.0.0.1:8765/?demo=1
@@ -42,7 +42,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
-        for prefixe in ("/omeka-s/api/", "/demo-api/"):
+        for prefixe in ("/api/", "/demo-api/"):
             if u.path.startswith(prefixe):
                 u = u._replace(path="/demo-api/" + u.path[len(prefixe):])
                 break
