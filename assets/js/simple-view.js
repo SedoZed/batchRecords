@@ -82,7 +82,7 @@ export class SimpleView {
             el('button', { class: 'btn btn-primary btn-next', type: 'button', onclick: () => this.#next(i) }, 'Suivant →'));
         // Entrée = Suivant, dans les champs texte
         field.addEventListener('keydown', e => {
-            if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); this.#next(i); }
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT' && ['text', 'date', 'time'].includes(e.target.type)) { e.preventDefault(); this.#next(i); }
         });
         box.append(head, el('div', { class: 'step-body' }, field, nav));
         this.fields[step.name].box = box;
@@ -121,6 +121,14 @@ export class SimpleView {
                 wrap.append(input, info);
                 this.fields[step.name] = { wrap, input, step, info };
                 return wrap;
+            }
+            case 'datetime': {
+                // Réponse envoyée au script : « AAAA-MM-JJ » ou « AAAA-MM-JJ HH:MM »
+                const d = el('input', { id, type: 'date' }), h = el('input', { id: `${id}_heure`, type: 'time' });
+                const upd = () => set(d.value ? (h.value ? `${d.value} ${h.value}` : d.value) : '');
+                d.addEventListener('input', upd); h.addEventListener('input', upd);
+                input = el('div', { class: 'date-time' }, d, el('span', { class: 'muted' }, 'à'), h);
+                break;
             }
             case 'column':
                 input = el('select', { id, disabled: true, onchange: e => set(e.target.value) },
@@ -163,6 +171,7 @@ export class SimpleView {
         switch (step.type) {
             case 'choice': return step.options.find(o => o.value === v)?.label ?? '';
             case 'column': return v ? f.input.selectedOptions[0]?.textContent ?? v : '';
+            case 'datetime': return v ? `${v.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')}${v.length > 10 ? '' : ' (00:00)'} — heure de Paris` : '';
             case 'itemset': {
                 const t = v && [...document.querySelectorAll(`#${f.input.id}_list option`)].find(o => o.value === v)?.textContent;
                 return v ? (t ? `${v} — ${t}` : v) : '';

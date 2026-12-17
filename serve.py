@@ -14,6 +14,8 @@ from urllib.parse import urlparse, parse_qs
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 ITEMS = json.load(open(os.path.join(ICI, "demo", "fixture.json"), encoding="utf-8"))
+REFS = {"resource_classes": {"23": {"o:id": 23, "o:term": "foaf:Organization"}},
+        "resource_templates": {"3": {"o:id": 3, "o:label": "Organisme"}}}
 PROPRIETES = [{"o:id": i, "o:term": t, "o:label": l} for i, (t, l) in enumerate([
     ("dcterms:title", "Title"), ("dcterms:subject", "Subject"), ("dcterms:creator", "Creator"),
     ("dcterms:date", "Date"), ("dcterms:identifier", "Identifier"), ("skos:hasTopConcept", "has top concept"),
@@ -51,7 +53,17 @@ class H(http.server.SimpleHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         page, per = int(q.get("page", 1)), int(q.get("per_page", 25))
         if u.path == "/demo-api/items":
-            return self._json(ITEMS[(page - 1) * per: page * per])
+            items = list(ITEMS)
+            champ = q.get("sort_by", "id")
+            if champ in ("created", "modified"):
+                # Comme MySQL : une date absente (NULL) est la plus petite valeur
+                cle = lambda it: ((1, it["o:" + champ]["@value"]) if it.get("o:" + champ) else (0, ""), it["o:id"])
+                items.sort(key=cle, reverse=q.get("sort_order") == "desc")
+            return self._json(items[(page - 1) * per: page * per])
+        m = re.fullmatch(r"/demo-api/(resource_classes|resource_templates)/(\d+)", u.path)
+        if m:
+            ref = REFS.get(m[1], {}).get(m[2])
+            return self._json(ref) if ref else self._json({"errors": {"error": "Not found"}}, 404)
         if u.path == "/demo-api/item_sets":
             return self._json([{"o:id": 42, "o:title": "Organismes (démo)"}][(page - 1) * per: page * per])
         if u.path == "/demo-api/properties":

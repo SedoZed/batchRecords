@@ -242,3 +242,8 @@ body.loading #status::before { content: ''; display: inline-block; width: .7em; 
 .statusbar { display: flex; justify-content: space-between; gap: 1rem; }
 .api-badge { font-family: var(--mono); font-size: .7rem; color: var(--neutral); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .api-badge.custom { color: var(--accent); }
+
+.date-time { display: flex; align-items: center; gap: .5rem; }
+.date-time input { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: 6px; font-size: .88rem; font-family: inherit; }
+.date-time input:focus { outline: none; border-color: var(--accent); }
+.form-group.invalid .date-time input[type=date] { border-color: var(--danger); }

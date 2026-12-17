@@ -20,6 +20,7 @@ Les fichiers ne quittent pas le navigateur. Seuls les appels à l'API Omeka
 |---|---|
 | `match_titles.py` | Retrouve l'o:id des titres d'un CSV dans un item set (3 niveaux de comparaison). |
 | `oid_vers_prop.py` | Récupère, pour chaque o:id d'un CSV, la valeur d'une propriété. |
+| `items_par_date.py` | Extrait les items d'un item set créés ou modifiés avant / après une date, en CSV pour CSV Import. |
 
 Les deux fonctionnent aussi en console (prérequis : `pip install requests rapidfuzz`) :
 
@@ -27,6 +28,31 @@ Les deux fonctionnent aussi en console (prérequis : `pip install requests rapid
 
 Aucune adresse n'est écrite dans les scripts : sans `OMEKA_API_BASE`, ils
 s'arrêtent avec un message d'erreur au lieu d'interroger une API par défaut.
+
+### Reporter des changements d'une base Omeka à une autre (`items_par_date.py`)
+
+1. Dans ⚙ Paramètres, régler l'URL de l'API de la base **source** (l'API doit
+   autoriser les appels de cette page : en-tête CORS, voir plus bas).
+2. Lancer le script, type « Synchronisation », avec la date de la dernière
+   synchronisation. Il produit :
+   - `…_nouveaux.csv` — items **créés** depuis : CSV Import, action **Créer**.
+     Ne pas mapper `o:id_source` sur l'ID interne : ces items recevront un
+     nouvel o:id dans la base cible.
+   - `…_modifies.csv` — items **modifiés** depuis mais créés avant : CSV Import,
+     action **Remplacer**, colonne identifiante `o:id`, propriété « Internal ID ».
+     Suppose que les deux bases partagent ces o:id (base cible copiée de la
+     source) et que la base cible n'a pas été corrigée de son côté.
+   - `…_liens_a_verifier.csv` — liens vers des items nouveaux, dont l'o:id
+     sera différent dans la base cible : à refaire à la main.
+3. Dans CSV Import : séparateur de valeurs multiples `|` (Basic Settings), à
+   cocher sur chaque colonne concernée ; une colonne par propriété, par type de
+   valeur (`(uri)`, `(ressource)`) et par langue (`@fr`) ; importer
+   `nouveaux` avant `modifies`. Faire un premier essai sur quelques items :
+   les actions de mise à jour sont irréversibles.
+
+Non transportés : fichiers des médias (leur nombre est indiqué), visibilité et
+annotations de chaque valeur, suppressions. La date est comprise à l'heure de
+Paris ; « après » inclut la date, « avant » l'exclut.
 
 ## Paramètres
 
@@ -114,6 +140,11 @@ la fausse API quel que soit le réglage.
   pendant une question.
 - Paramètres : adresse transmise aux scripts, diagnostic du test (adresse
   invalide, mauvais chemin, autre domaine sans CORS).
+- `items_par_date.py` : sélections identiques à un calcul de référence sur des
+  cas limites (pile à la date, une seconde avant, jamais modifié), même
+  résultat quand le serveur ignore le tri ; conversion heure de Paris → UTC
+  identique à la base des fuseaux horaires sur 1997-2039, changements d'heure
+  compris.
 
 ## Limites connues
 
